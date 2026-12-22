@@ -83,7 +83,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: node ../../scripts/ci.mjs pnpm dlx @tauri-apps/cli@2 build --config src-tauri/tauri.instalador.conf.json
-      # Lo que se va a repartir se abre aquí primero: si el Node o el servidor que van adentro no arrancan, no se publica.
+      # Lo que se va a repartir se abre aquí primero, como lo haría una persona: si no arranca o se cierra, no se publica.
       - name: Probar la app de Mac
         if: runner.os == 'macOS'
         shell: bash
@@ -93,6 +93,7 @@ jobs:
           app="$RUNNER_TEMP/app/staffd.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           node apps/escritorio/scripts/probar-paquete.mjs "$app"
+          node apps/escritorio/scripts/probar-app.mjs "$app"
       - name: Probar la app de Windows
         if: runner.os == 'Windows'
         shell: pwsh
@@ -100,6 +101,8 @@ jobs:
           $exe = Get-ChildItem apps/escritorio/src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
           Start-Process -FilePath $exe.FullName -ArgumentList '/S' -Wait
           node apps/escritorio/scripts/probar-paquete.mjs "$env:LOCALAPPDATA\staffd"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node apps/escritorio/scripts/probar-app.mjs "$env:LOCALAPPDATA\staffd"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v5
         with:
