@@ -94,6 +94,7 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$app"
           node apps/escritorio/scripts/probar-paquete.mjs "$app"
           node apps/escritorio/scripts/probar-app.mjs "$app"
+          node apps/escritorio/scripts/probar-mudanza.mjs apps/escritorio/src-tauri/target/release/bundle/dmg/*.dmg
       - name: Probar la app de Windows
         if: runner.os == 'Windows'
         shell: pwsh
